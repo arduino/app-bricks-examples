@@ -6,7 +6,8 @@ class WebUI {
   #socket;
 
   constructor(options = {}) {
-    this.#socket = io(`http://${window.location.host}`, options);
+    // Same origin as the page, so it also works when the page is served over https.
+    this.#socket = io(window.location.origin, options);
   }
 
   /**

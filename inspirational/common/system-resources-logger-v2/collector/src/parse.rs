@@ -113,6 +113,7 @@ pub fn parse_loadavg(text: &str) -> Option<[f64; 3]> {
 pub struct PidStat {
     pub comm: String,
     pub ticks: u64,
+    pub threads: u64,
     pub rss_pages: u64,
 }
 
@@ -122,11 +123,13 @@ pub fn parse_pid_stat(text: &str) -> Option<PidStat> {
     let close = text.rfind(')')?;
     let comm = text.get(open + 1..close)?.to_string();
     let rest: Vec<&str> = text.get(close + 1..)?.split_whitespace().collect();
-    // Index 0 is field 3 (state): utime = field 14, stime = field 15, rss = field 24.
+    // Index 0 is field 3 (state): utime = field 14, stime = field 15, num_threads = field 20,
+    // rss = field 24.
     let utime: u64 = rest.get(11)?.parse().ok()?;
     let stime: u64 = rest.get(12)?.parse().ok()?;
+    let threads = rest.get(17).and_then(|x| x.parse::<u64>().ok()).unwrap_or(1).max(1);
     let rss_pages = rest.get(21).and_then(|x| x.parse::<i64>().ok()).unwrap_or(0).max(0) as u64;
-    Some(PidStat { comm, ticks: utime + stime, rss_pages })
+    Some(PidStat { comm, ticks: utime + stime, threads, rss_pages })
 }
 
 /// Parses a busy file: either "NN" / "NN %" (percent) or "busy total" (ratio).
@@ -291,7 +294,25 @@ mod tests {
         let p = parse_pid_stat(s).unwrap();
         assert_eq!(p.comm, "my (weird) app");
         assert_eq!(p.ticks, 300);
+        assert_eq!(p.threads, 3);
         assert_eq!(p.rss_pages, 777);
+    }
+
+    #[test]
+    fn truncated_or_garbage_input_is_rejected_not_fatal() {
+        // A process may vanish while it is read: partial files must give None, never panic.
+        assert_eq!(parse_pid_stat(""), None);
+        assert_eq!(parse_pid_stat("42 (short) S 1 42"), None);
+        assert_eq!(parse_pid_stat("no parentheses here"), None);
+        // Only the optional tail is missing: the process is still listed.
+        let p = parse_pid_stat("5 (x) S 1 5 5 0 -1 0 0 0 0 0 7 8 0 0").unwrap();
+        assert_eq!((p.ticks, p.threads, p.rss_pages), (15, 1, 0));
+        assert_eq!(parse_proc_stat("cpu 1 2\n"), (None, vec![]));
+        assert!(parse_meminfo("garbage\nMemTotal: x kB\n").is_empty());
+        assert!(parse_net_dev("lo: 1 2 3\n").is_empty());
+        assert!(parse_diskstats("1 2 name\n").is_empty());
+        assert_eq!(parse_busy(""), None);
+        assert_eq!(parse_fdinfo(""), None);
     }
 
     #[test]

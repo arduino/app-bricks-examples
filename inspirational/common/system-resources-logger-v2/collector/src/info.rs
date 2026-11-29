@@ -4,23 +4,24 @@
 
 //! Static description of the board: model, SoC, CPU, kernel, OS and firmware versions.
 
-use serde_json::{json, Map, Value};
+use std::collections::BTreeMap;
 
 use crate::accel;
+use crate::model::{Board, CpuInfo, CpuType, Fw, Info, Kernel, Network, Os};
 use crate::parse::{parse_cpu_types, parse_os_release};
 use crate::sys::{ip_addresses, Sys};
 
-pub fn collect(sys: &Sys) -> Value {
-    json!({
-        "board": board(sys),
-        "cpu": cpu(sys),
-        "kernel": kernel(sys),
-        "os": os(sys),
-        "firmware": firmware(sys),
-        "network": network(sys),
-        "scope": sys.detect_scope(),
-        "collector": env!("CARGO_PKG_VERSION"),
-    })
+pub fn collect(sys: &Sys) -> Info {
+    Info {
+        board: board(sys),
+        cpu: cpu(sys),
+        kernel: kernel(sys),
+        os: os(sys),
+        firmware: firmware(sys),
+        network: network(sys),
+        scope: sys.detect_scope(),
+        collector: env!("CARGO_PKG_VERSION"),
+    }
 }
 
 /// Detects the Arduino board from the device tree / SoC id: "UNO Q", "VENTUNO Q" or None.
@@ -37,7 +38,7 @@ pub fn board_family(model: &str, soc: &str) -> Option<&'static str> {
     }
 }
 
-fn board(sys: &Sys) -> Value {
+fn board(sys: &Sys) -> Board {
     let model = sys
         .read_trim("sys/firmware/devicetree/base/model")
         .or_else(|| sys.read_trim("proc/device-tree/model"))
@@ -48,24 +49,24 @@ fn board(sys: &Sys) -> Value {
     let soc0 = |f: &str| sys.read_trim(&format!("sys/devices/soc0/{f}"));
     let soc = soc0("machine").or_else(|| compatible.as_ref().and_then(|c| c.split(' ').next_back().map(str::to_string)));
     let family = board_family(model.as_deref().unwrap_or(""), &format!("{} {}", soc.as_deref().unwrap_or(""), compatible.as_deref().unwrap_or("")));
-    json!({
-        "model": model,
-        "family": family,
-        "compatible": compatible,
-        "soc": soc,
-        "soc_family": soc0("family"),
-        "soc_id": soc0("soc_id"),
-        "soc_revision": soc0("revision"),
-        "soc_vendor": soc0("vendor"),
-        "serial": soc0("serial_number"),
-        "hostname": sys.read_trim("proc/sys/kernel/hostname"),
-    })
+    Board {
+        model,
+        family,
+        compatible,
+        soc,
+        soc_family: soc0("family"),
+        soc_id: soc0("soc_id"),
+        soc_revision: soc0("revision"),
+        soc_vendor: soc0("vendor"),
+        serial: soc0("serial_number"),
+        hostname: sys.read_trim("proc/sys/kernel/hostname"),
+    }
 }
 
-fn cpu(sys: &Sys) -> Value {
-    let cores: Vec<Value> = parse_cpu_types(&sys.read("proc/cpuinfo").unwrap_or_default())
+fn cpu(sys: &Sys) -> CpuInfo {
+    let types: Vec<CpuType> = parse_cpu_types(&sys.read("proc/cpuinfo").unwrap_or_default())
         .into_iter()
-        .map(|(name, count)| json!({ "name": name, "count": count }))
+        .map(|(name, count)| CpuType { name, count })
         .collect();
     let online = sys.list("sys/devices/system/cpu").iter().filter(|n| is_cpu_dir(n)).count();
     let max_mhz = sys
@@ -75,12 +76,12 @@ fn cpu(sys: &Sys) -> Value {
         .filter_map(|n| sys.read_num::<f64>(&format!("sys/devices/system/cpu/{n}/cpufreq/cpuinfo_max_freq")))
         .fold(None, |acc: Option<f64>, v| Some(acc.map_or(v, |a| a.max(v))))
         .map(|khz| khz / 1000.0);
-    json!({
-        "types": cores,
-        "count": online,
-        "max_mhz": max_mhz,
-        "governor": sys.read_trim("sys/devices/system/cpu/cpu0/cpufreq/scaling_governor"),
-    })
+    CpuInfo {
+        types,
+        count: online,
+        max_mhz,
+        governor: sys.read_trim("sys/devices/system/cpu/cpu0/cpufreq/scaling_governor"),
+    }
 }
 
 pub fn is_cpu_dir(name: &str) -> bool {
@@ -118,7 +119,7 @@ pub fn parse_proc_version(text: &str) -> (Option<String>, Option<String>) {
 }
 
 /// Keeps the kernel command line keys that describe the boot chain (bootloader, slot, versions).
-pub fn boot_params(cmdline: &str) -> Map<String, Value> {
+pub fn boot_params(cmdline: &str) -> BTreeMap<String, String> {
     cmdline
         .split_whitespace()
         .filter_map(|tok| tok.split_once('='))
@@ -128,33 +129,37 @@ pub fn boot_params(cmdline: &str) -> Map<String, Value> {
                 .iter()
                 .any(|w| k.contains(w))
         })
-        .map(|(k, v)| (k.to_string(), Value::String(v.to_string())))
+        .map(|(k, v)| (k.to_string(), v.to_string()))
         .collect()
 }
 
-fn kernel(sys: &Sys) -> Value {
+fn kernel(sys: &Sys) -> Kernel {
     let version_text = sys.read_trim("proc/version").unwrap_or_default();
     let (compiler, build) = parse_proc_version(&version_text);
     let cmdline = sys.read_trim("proc/cmdline").unwrap_or_default();
     let modules = sys.read("proc/modules").map(|m| m.lines().count());
     let tainted = sys.read_num::<u64>("proc/sys/kernel/tainted");
-    json!({
-        "release": sys.read_trim("proc/sys/kernel/osrelease"),
-        "version": sys.read_trim("proc/sys/kernel/version").or(build),
-        "arch": machine(),
-        "compiler": compiler,
-        "cmdline": (!cmdline.is_empty()).then_some(cmdline.clone()),
-        "boot_params": boot_params(&cmdline),
-        "modules": modules,
-        "tainted": tainted,
-        "preempt": version_text.contains("PREEMPT_RT").then_some("PREEMPT_RT")
+    Kernel {
+        release: sys.read_trim("proc/sys/kernel/osrelease"),
+        version: sys.read_trim("proc/sys/kernel/version").or(build),
+        arch: machine(),
+        compiler,
+        boot_params: boot_params(&cmdline),
+        cmdline: (!cmdline.is_empty()).then_some(cmdline),
+        modules,
+        tainted,
+        preempt: version_text
+            .contains("PREEMPT_RT")
+            .then_some("PREEMPT_RT")
             .or_else(|| version_text.contains("PREEMPT").then_some("PREEMPT")),
-    })
+    }
 }
 
 #[cfg(unix)]
 fn machine() -> String {
+    // SAFETY: utsname is a plain C struct of byte arrays, for which all-zero bytes are valid.
     let mut u: libc::utsname = unsafe { std::mem::zeroed() };
+    // SAFETY: `u` is a valid, writable utsname.
     if unsafe { libc::uname(&mut u) } == 0 {
         let raw: Vec<u8> = u.machine.iter().take_while(|c| **c != 0).map(|c| *c as u8).collect();
         if let Ok(s) = String::from_utf8(raw) {
@@ -169,53 +174,18 @@ fn machine() -> String {
     std::env::consts::ARCH.to_string()
 }
 
-fn os(sys: &Sys) -> Value {
+fn os(sys: &Sys) -> Os {
     let o = parse_os_release(&sys.read("etc/os-release").or_else(|| sys.read("usr/lib/os-release")).unwrap_or_default());
-    json!({
-        "name": o.get("PRETTY_NAME").or_else(|| o.get("NAME")),
-        "id": o.get("ID"),
-        "version": o.get("VERSION_ID"),
-        "build": o.get("BUILD_ID").or_else(|| o.get("IMAGE_VERSION")),
-        // Inside the App Lab container this is the Python image, not the board's distribution.
-        "is_container_image": sys.detect_scope() == "container",
-    })
-}
-
-/// One firmware line. `kind` is a stable key (uefi, ec, boot, soc_image, coprocessor, wifi,
-/// ethernet, storage, gpu) that the dashboard translates; the other fields are raw values.
-#[derive(Default)]
-struct Fw {
-    kind: &'static str,
-    name: Option<String>,
-    version: Option<String>,
-    detail: Option<String>,
-    state: Option<String>,
-    driver: Option<String>,
-    source: &'static str,
-}
-
-impl Fw {
-    fn new(kind: &'static str, source: &'static str) -> Self {
-        Fw { kind, source, ..Default::default() }
-    }
-
-    fn into_value(self) -> Option<Value> {
-        if self.version.is_none() && self.detail.is_none() && self.state.is_none() && self.driver.is_none() {
-            return None;
-        }
-        Some(json!({
-            "kind": self.kind,
-            "name": self.name,
-            "version": self.version,
-            "detail": self.detail,
-            "state": self.state,
-            "driver": self.driver,
-            "source": self.source,
-        }))
+    Os {
+        name: o.get("PRETTY_NAME").or_else(|| o.get("NAME")).cloned(),
+        id: o.get("ID").cloned(),
+        version: o.get("VERSION_ID").cloned(),
+        build: o.get("BUILD_ID").or_else(|| o.get("IMAGE_VERSION")).cloned(),
+        is_container_image: sys.detect_scope() == "container",
     }
 }
 
-fn firmware(sys: &Sys) -> Vec<Value> {
+fn firmware(sys: &Sys) -> Vec<Fw> {
     let mut out: Vec<Fw> = Vec::new();
     let dmi = |f: &str| sys.read_trim(&format!("sys/class/dmi/id/{f}"));
 
@@ -230,18 +200,17 @@ fn firmware(sys: &Sys) -> Vec<Value> {
 
     for (k, v) in boot_params(&sys.read_trim("proc/cmdline").unwrap_or_default()) {
         if k.to_lowercase().contains("bootloader") || k.to_lowercase().contains("version") {
-            out.push(Fw { name: Some(k), version: v.as_str().map(str::to_string), ..Fw::new("boot", "cmdline") });
+            out.push(Fw { name: Some(k), version: Some(v), ..Fw::new("boot", "cmdline") });
         }
     }
     out.push(Fw { version: sys.read_trim("sys/devices/soc0/build_id"), ..Fw::new("soc_image", "socinfo") });
 
     // DSP / modem / NPU firmware loaded by the kernel through remoteproc.
     for rp in accel::remoteprocs(sys) {
-        let name = rp["name"].as_str().or_else(|| rp["id"].as_str()).map(str::to_string);
         out.push(Fw {
-            name,
-            version: rp["firmware"].as_str().map(str::to_string),
-            state: rp["state"].as_str().map(str::to_string),
+            name: rp.name.or(Some(rp.id)),
+            version: rp.firmware,
+            state: rp.state,
             ..Fw::new("coprocessor", "remoteproc")
         });
     }
@@ -309,23 +278,24 @@ fn firmware(sys: &Sys) -> Vec<Value> {
     if gpu.present {
         out.push(Fw { version: sys.read_trim("sys/class/kgsl/kgsl-3d0/gpu_model"), detail: gpu.name, ..Fw::new("gpu", "gpu") });
     }
-    out.into_iter().filter_map(Fw::into_value).collect()
+    out.into_iter().filter_map(Fw::keep).collect()
 }
 
-fn network(sys: &Sys) -> Value {
-    let mut ifaces = Map::new();
+fn network(sys: &Sys) -> Network {
+    let mut addresses: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for (name, ip) in ip_addresses() {
-        if let Value::Array(list) = ifaces.entry(name).or_insert_with(|| Value::Array(Vec::new())) {
-            list.push(Value::String(ip));
-        }
+        addresses.entry(name).or_default().push(ip);
     }
-    let macs: Map<String, Value> = sys
+    let mac: BTreeMap<String, String> = sys
         .list("sys/class/net")
         .into_iter()
         .filter(|i| i != "lo")
-        .filter_map(|i| Some((i.clone(), Value::String(sys.read_trim(&format!("sys/class/net/{i}/address"))?))))
+        .filter_map(|i| {
+            let address = sys.read_trim(&format!("sys/class/net/{i}/address"))?;
+            Some((i, address))
+        })
         .collect();
-    json!({ "addresses": ifaces, "mac": macs })
+    Network { addresses, mac }
 }
 
 #[derive(Debug, Default)]
@@ -363,6 +333,7 @@ fn ethtool_drvinfo(iface: &str) -> Option<DrvInfo> {
     if iface.len() >= 16 {
         return None;
     }
+    // SAFETY: EthtoolDrvinfo is a #[repr(C)] struct of integers and byte arrays: all-zero is valid.
     let mut info: EthtoolDrvinfo = unsafe { std::mem::zeroed() };
     info.cmd = ETHTOOL_GDRVINFO;
     let mut req = IfReq { name: [0; 16], data: &mut info as *mut _ as *mut libc::c_void, _pad: [0; 16] };
@@ -371,6 +342,9 @@ fn ethtool_drvinfo(iface: &str) -> Option<DrvInfo> {
         let s = String::from_utf8_lossy(&b[..b.iter().position(|c| *c == 0).unwrap_or(b.len())]).trim().to_string();
         (!s.is_empty() && s != "N/A").then_some(s)
     };
+    // SAFETY: `req` matches the kernel's `struct ifreq` (16-byte name, then a pointer to the
+    // ethtool command) and points at `info`, which outlives the call; the socket is closed
+    // right after.
     unsafe {
         let fd = libc::socket(libc::AF_INET, libc::SOCK_DGRAM, 0);
         if fd < 0 {

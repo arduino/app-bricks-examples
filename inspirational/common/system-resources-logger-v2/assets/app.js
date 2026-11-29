@@ -656,7 +656,7 @@ async function runProbe() {
   out.hidden = false;
   out.textContent = t('diag_running');
   try {
-    const r = await fetch(`http://${window.location.host}/probe`);
+    const r = await fetch('/probe');
     out.textContent = JSON.stringify(await r.json(), null, 2);
   } catch (e) {
     out.textContent = t('error_prefix', { msg: e.message });
@@ -706,7 +706,7 @@ const historyCharts = [];
 
 async function fetchSamples(measure, range, windowSize) {
   try {
-    const r = await fetch(`http://${window.location.host}/get_samples/${measure}/${range}/${windowSize}`);
+    const r = await fetch(`/get_samples/${measure}/${range}/${windowSize}`);
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const data = await r.json();
     if (!Array.isArray(data)) throw new Error(data?.error ?? t('invalid_response'));
@@ -826,7 +826,7 @@ async function start() {
   ui.on_message('metrics', onMetrics);
   ui.on_message('info', onInfo);
 
-  fetch(`http://${window.location.host}/info`)
+  fetch('/info')
     .then(r => r.json())
     .then(onInfo)
     .catch(() => {});

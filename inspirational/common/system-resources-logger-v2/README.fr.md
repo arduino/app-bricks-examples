@@ -44,6 +44,9 @@ l'UNO Q environ 12 : le tableau de bord les présente en 6 à 9 groupes lisibles
 
 1. Lancez l'app depuis Arduino App Lab.
 2. Le tableau de bord s'ouvre dans le navigateur, sinon allez sur `<nom-de-la-carte>.local:7000`.
+   Le Brick `web_ui` le sert en **HTTP** uniquement. Les adresses du dashboard sont relatives à
+   la page : derrière un proxy HTTPS (que vous installez sur la carte), il fonctionne aussi en
+   `https://`.
 3. Onglets : **Direct**, **1 h**, **24 h**, **7 j** et **Système & firmware**.
 
 Pour l'installer depuis un ordinateur, importez `system-resources-logger-v2.zip` dans App Lab, ou
@@ -82,7 +85,7 @@ packs d'un coup.
 ```
 
 - **`collector/`** : le collecteur en Rust. Il lit directement `/proc` et `/sys` (aucune
-  dépendance système, binaire musl statique d'environ 600 Ko) et détecte la carte et ses
+  dépendance système, binaire musl statique d'environ 540 Ko) et détecte la carte et ses
   accélérateurs : Adreno via `kgsl` (noyaux Qualcomm) ou `msm` / DRM + devfreq (noyaux
   mainline), NPU via remoteproc + fastrpc ou `/dev/accel`. Sans fichier d'occupation,
   l'occupation GPU / NPU est calculée depuis les statistiques DRM `fdinfo`.
@@ -117,8 +120,9 @@ avec l'utilisateur propriétaire de l'app et seulement les capacités `CAP_SYS_P
 
 ## Compilation du collecteur
 
-Prérequis : [Rust](https://rustup.rs). Aucune chaîne de compilation C n'est nécessaire : le
-binaire est lié avec `rust-lld` fourni par rustup (voir `collector/.cargo/config.toml`).
+Prérequis : [Rust](https://rustup.rs) 1.78 ou plus récent. Aucune chaîne de compilation C
+n'est nécessaire : le binaire est lié avec `rust-lld` fourni par rustup (voir
+`collector/.cargo/config.toml`).
 
 ```powershell
 # Windows
@@ -140,8 +144,17 @@ Le collecteur peut aussi être lancé seul sur la carte :
 python/bin/sysmon-collector --once     # info + mesures, puis quitte
 python/bin/sysmon-collector --info     # carte, noyau, firmwares
 python/bin/sysmon-collector --probe    # sources GPU / NPU / thermiques trouvées
+python/bin/sysmon-collector --verbose  # signale sur stderr les fichiers illisibles
 python/bin/sysmon-collector --help
 ```
+
+### Tests
+
+`cargo test` (dans `collector/`) lance les tests sur de faux arbres `/proc` + `/sys` (UNO Q et
+VENTUNO Q). `collector/src/golden/uno_q.json` fige tout le JSON lu par `main.py` et le
+dashboard : si le schéma change volontairement (`collector/src/model.rs`), régénérez-le avec
+`UPDATE_GOLDEN=1 cargo test` et relisez la différence. Le test des descripteurs GPU / NPU
+demande de vrais liens symboliques : il ne s'exécute que sous Linux / macOS (WSL convient).
 
 ## Réglages
 

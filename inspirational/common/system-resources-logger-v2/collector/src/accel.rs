@@ -9,11 +9,13 @@
 use std::env;
 use std::path::PathBuf;
 
+use serde::Serialize;
 use serde_json::{json, Value};
 
 use crate::sys::{read_f64, Sys};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Kind {
     Gpu,
     Npu,
@@ -102,17 +104,26 @@ fn devfreq_match(sys: &Sys, keys: &[&str]) -> Option<(String, Freq)> {
     })
 }
 
-pub fn remoteprocs(sys: &Sys) -> Vec<Value> {
+/// A remote processor (DSP, modem…) and the firmware the kernel loaded on it.
+#[derive(Serialize)]
+pub struct Remoteproc {
+    pub id: String,
+    pub name: Option<String>,
+    pub firmware: Option<String>,
+    pub state: Option<String>,
+}
+
+pub fn remoteprocs(sys: &Sys) -> Vec<Remoteproc> {
     sys.list("sys/class/remoteproc")
         .into_iter()
-        .map(|rp| {
-            let base = format!("sys/class/remoteproc/{rp}");
-            json!({
-                "id": rp,
-                "name": sys.read_trim(&format!("{base}/name")),
-                "firmware": sys.read_trim(&format!("{base}/firmware")),
-                "state": sys.read_trim(&format!("{base}/state")),
-            })
+        .map(|id| {
+            let base = format!("sys/class/remoteproc/{id}");
+            Remoteproc {
+                name: sys.read_trim(&format!("{base}/name")),
+                firmware: sys.read_trim(&format!("{base}/firmware")),
+                state: sys.read_trim(&format!("{base}/state")),
+                id,
+            }
         })
         .collect()
 }
@@ -159,11 +170,13 @@ pub fn detect_gpu(sys: &Sys) -> Device {
 }
 
 pub fn detect_npu(sys: &Sys) -> Device {
-    let mut d = Device::default();
-    d.busy_file = env_path("SYSMON_NPU_BUSY_FILE");
-    d.freq = env_path("SYSMON_NPU_FREQ_FILE")
-        .map(|cur| Freq { cur, max: None, divisor: 1e6 })
-        .or_else(|| devfreq_match(sys, &["npu", "nsp", "cdsp", "qaic", "accel"]).map(|(_, f)| f));
+    let mut d = Device {
+        busy_file: env_path("SYSMON_NPU_BUSY_FILE"),
+        freq: env_path("SYSMON_NPU_FREQ_FILE")
+            .map(|cur| Freq { cur, max: None, divisor: 1e6 })
+            .or_else(|| devfreq_match(sys, &["npu", "nsp", "cdsp", "qaic", "accel"]).map(|(_, f)| f)),
+        ..Device::default()
+    };
 
     for rp in sys.list("sys/class/remoteproc") {
         let base = format!("sys/class/remoteproc/{rp}");

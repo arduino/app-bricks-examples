@@ -44,6 +44,9 @@ UNO Q about 12: the dashboard shows them as 6 to 9 readable groups.
 
 1. Run the App from Arduino App Lab.
 2. The dashboard opens in the browser; otherwise go to `<board-name>.local:7000`.
+   The `web_ui` Brick serves it over **HTTP** only. The dashboard's own requests are relative
+   to the page, so behind an HTTPS reverse proxy (which you set up on the board) it also works
+   over `https://`.
 3. Tabs: **Live**, **1 h**, **24 h**, **7 d** and **System & firmware**.
 
 To install it from a computer, import `system-resources-logger-v2.zip` in App Lab, or copy it to
@@ -81,7 +84,7 @@ the file to remove it. `sysmon-v2-lang-all.zip` installs every pack at once.
 ```
 
 - **`collector/`**: the Rust collector. It reads `/proc` and `/sys` directly (no system
-  dependency, static musl binary of about 600 KB) and detects the board and its accelerators:
+  dependency, static musl binary of about 540 KB) and detects the board and its accelerators:
   Adreno through `kgsl` (Qualcomm kernels) or `msm` / DRM + devfreq (mainline kernels), NPU
   through remoteproc + fastrpc or `/dev/accel`. When no utilization file exists, GPU / NPU
   utilization is computed from the DRM `fdinfo` statistics.
@@ -116,8 +119,8 @@ the processes). Uninstall with `sudo sh uninstall.sh`.
 
 ## Building the collector
 
-Requirement: [Rust](https://rustup.rs). No C cross-toolchain is needed: the binary is linked
-with the `rust-lld` shipped by rustup (see `collector/.cargo/config.toml`).
+Requirement: [Rust](https://rustup.rs) 1.78 or newer. No C cross-toolchain is needed: the
+binary is linked with the `rust-lld` shipped by rustup (see `collector/.cargo/config.toml`).
 
 ```powershell
 # Windows
@@ -138,8 +141,17 @@ The collector can also be run on its own on the board:
 python/bin/sysmon-collector --once     # info + metrics, then exit
 python/bin/sysmon-collector --info     # board, kernel, firmware
 python/bin/sysmon-collector --probe    # GPU / NPU / thermal sources found
+python/bin/sysmon-collector --verbose  # report unreadable files on stderr
 python/bin/sysmon-collector --help
 ```
+
+### Tests
+
+`cargo test` (in `collector/`) runs the tests against fake `/proc` + `/sys` trees (UNO Q and
+VENTUNO Q). `collector/src/golden/uno_q.json` freezes the whole JSON read by `main.py` and the
+dashboard: when the schema changes on purpose (`collector/src/model.rs`), regenerate it with
+`UPDATE_GOLDEN=1 cargo test` and review the diff. The GPU / NPU file descriptor test needs real
+symlinks, so it only runs on Linux / macOS (WSL is fine).
 
 ## Settings
 
