@@ -80,7 +80,7 @@ Once the App is running, it performs the following operations:
 
 ### 🔧 Backend (`main.py`)
 
-The Python® script handles the logic of connecting to the AI and managing the data flow. Note that the API Key is not hardcoded; it is retrieved automatically from the Brick configuration.
+The Python® script handles the logic of connecting to the AI and managing the data flow.
 
 - **Initialization**: The `LargeLanguageModel` is set up with a system prompt that enforces HTML formatting for the output, and for meaningful responses.
 
