@@ -3,4 +3,6 @@ icon: ✨
 description: Chat with an Ollama model
 
 bricks:
-  - arduino:cloud_llm
+  - arduino:cloud_llm:
+      variables:
+        API_KEY: ollama
