@@ -2,15 +2,18 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
+import os
+
 from arduino.app_bricks.cloud_llm import CloudLLM
 from arduino.app_utils import App
 
-# The App runs in a container, where "localhost" is the container itself and not the machine
-# running Ollama. Use the IP address of that machine, and make sure Ollama accepts connections
-# from the network (e.g. start it with OLLAMA_HOST=0.0.0.0).
+# HOST_IP is the address of the board. If Ollama runs on another machine, use its IP address instead.
+# Ollama must accept connections from the network (start it with OLLAMA_HOST=0.0.0.0).
+ollama_host = os.environ["HOST_IP"]
+
 llm = CloudLLM(
     model="qwen3.5:0.8b",  # Replace with the actual model name you want to use. Model must be available in your Ollama instance.
-    base_url="http://<OLLAMA_HOST_IP>:11434/v1",  # Replace <OLLAMA_HOST_IP>; 11434 is the default Ollama port
+    base_url=f"http://{ollama_host}:11434/v1",  # 11434 is the default Ollama port
     system_prompt="You are a helpful assistant that provides concise answers to questions about historical figures.",
 )
 
