@@ -99,7 +99,7 @@ Once the App is running, it performs the following operations:
 
 ### 🔧 Backend (`main.py`)
 
-The Python script handles the logic of connecting to the AI and managing the data flow. Note that the API Key is not hardcoded; it is retrieved automatically from the Brick configuration.
+The Python script handles the logic of connecting to the AI and managing the data flow. The code does not pass an API key, because the Brick reads it from the `API_KEY` variable set in the **Brick Configuration** in App Lab. A key passed as `api_key` in the constructor overrides the one in the Brick Configuration.
 
 - **Initialization**: The `CloudLLM` is set up with a system prompt that enforces HTML formatting for the output. The `CloudModel` constants map to specific efficient model versions:
   *   `CloudModel.GOOGLE_GEMINI` → `gemini-2.5-flash`

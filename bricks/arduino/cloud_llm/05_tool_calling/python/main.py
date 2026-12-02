@@ -24,7 +24,8 @@ def get_current_weather(location: str) -> str:
 
 llm = CloudLLM(
     model=CloudModel.GOOGLE_GEMINI,
-    api_key="YOUR_API_KEY",  # Replace with your actual API key
+    # Copy this example, uncomment the next line and set your key to override the API key of the Brick Configuration.
+    # api_key="YOUR_API_KEY",
     tools=[get_current_weather],
 )
 
