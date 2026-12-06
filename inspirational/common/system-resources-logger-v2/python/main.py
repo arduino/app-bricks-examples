@@ -56,7 +56,14 @@ db = TimeSeriesStore()
 ui = WebUI()
 
 state_lock = threading.Lock()
-state: dict[str, Any] = {"info": None, "metrics": None, "source": None, "error": None}
+# "infos" caches the metadata of each source; "info" is the one of the selected source.
+state: dict[str, Any] = {
+    "info": None,
+    "infos": {"container": None, "host-agent": None},
+    "metrics": None,
+    "source": None,
+    "error": None,
+}
 
 
 def collector_path() -> str | None:
@@ -110,6 +117,18 @@ def store(metrics: dict):
             print(f"write_sample({measure}) failed: {e}")
 
 
+def select_source(source: str) -> bool:
+    """Selects the source and its metadata; True when the dashboards must get a new `info`.
+
+    Must be called with state_lock held.
+    """
+    info = state["infos"][source]
+    changed = source != state["source"] or info != state["info"]
+    state["source"] = source
+    state["info"] = info
+    return changed
+
+
 def publish(container_metrics: dict):
     host = read_host_file()
     if host and host[1]:
@@ -120,12 +139,14 @@ def publish(container_metrics: dict):
         source = "container"
     with state_lock:
         if info:
-            state["info"] = info
+            state["infos"][source] = info
+        info_changed = select_source(source)
         state["metrics"] = metrics
-        state["source"] = source
         if not metrics.get("fallback"):
             state["error"] = None
         error = state["error"]
+    if info_changed:
+        ui.send_message("info", get_info())
     store(metrics)
     ui.send_message("metrics", {"source": source, "error": error, **metrics})
 
@@ -148,6 +169,7 @@ def run_collector():
         except OSError as e:
             fallback_loop({"code": "collector_start", "detail": str(e)})
             continue
+        produced = False
         for line in proc.stdout or []:
             try:
                 msg = json.loads(line)
@@ -155,18 +177,26 @@ def run_collector():
                 continue
             if "info" in msg:
                 with state_lock:
-                    if state["source"] != "host-agent":
-                        state["info"] = msg["info"]
-                ui.send_message("info", get_info())
+                    state["infos"]["container"] = msg["info"]
+                    info_changed = select_source(state["source"] or "container")
+                if info_changed:
+                    ui.send_message("info", get_info())
             elif "metrics" in msg:
+                produced = True
                 publish(msg["metrics"])
         err = proc.stderr.read().strip() if proc.stderr else ""
         code = proc.wait()
         detail = f"{code} {err}".strip()
-        with state_lock:
-            state["error"] = {"code": "collector_stopped", "detail": detail}
+        error = {"code": "collector_stopped", "detail": detail}
         print(f"collector stopped: {detail}")
-        time.sleep(2)
+        if produced:
+            with state_lock:
+                state["error"] = error
+            time.sleep(2)
+        else:
+            # It exits before its first sample (bad option, wrong binary...): keep the
+            # dashboard fed by the fallback before trying again.
+            fallback_loop(error)
 
 
 def fallback_loop(reason: dict, rounds: int = 12):
@@ -184,9 +214,9 @@ def fallback_loop(reason: dict, rounds: int = 12):
         return
     with state_lock:
         state["error"] = reason
-        if state["info"] is None:
+        if state["infos"]["container"] is None:
             u = platform.uname()
-            state["info"] = {
+            state["infos"]["container"] = {
                 "board": {"model": None, "hostname": u.node},
                 "kernel": {"release": u.release, "version": u.version, "arch": u.machine},
                 "cpu": {"count": psutil.cpu_count()},
@@ -194,6 +224,9 @@ def fallback_loop(reason: dict, rounds: int = 12):
                 "scope": "container",
                 "collector": None,
             }
+        info_changed = select_source(state["source"] or "container")
+    if info_changed:
+        ui.send_message("info", get_info())
     print(f"psutil fallback: {reason}")
     for _ in range(rounds):
         cpu = psutil.cpu_percent(interval=1)

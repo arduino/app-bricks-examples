@@ -204,7 +204,8 @@ impl Collector {
             }
             let base = format!("sys/class/thermal/{z}");
             let Some(raw) = self.sys.read_num::<f64>(&format!("{base}/temp")) else { continue };
-            let c = if raw.abs() > 1000.0 { raw / 1000.0 } else { raw };
+            // Thermal zones always report millidegrees Celsius.
+            let c = raw / 1000.0;
             if !(-40.0..=150.0).contains(&c) || c == 0.0 {
                 continue;
             }
@@ -291,12 +292,20 @@ impl Collector {
             }
             points.push((f[1].replace("\\040", " "), f[0].to_string(), f[2].to_string()));
         }
-        let mut seen = HashSet::new();
+        let (mut seen_mounts, mut seen_devs) = (HashSet::new(), HashSet::new());
         let mut out = Vec::new();
         for (mount, source, fstype) in points {
             let path = self.sys.p(&mount);
+            // Files bind-mounted by the container runtime (/etc/hosts...) are not storage.
+            if !path.is_dir() || !seen_mounts.insert(mount.clone()) {
+                continue;
+            }
+            // Bind mounts of one filesystem share its device id: list it once.
+            if sys::device_id(&path).is_some_and(|dev| !seen_devs.insert(dev)) {
+                continue;
+            }
             let Some((total, used, available)) = path.to_str().and_then(sys::disk_usage) else { continue };
-            if total == 0 || !seen.insert((total, used / (1 << 20))) {
+            if total == 0 {
                 continue;
             }
             out.push(DiskUsage {

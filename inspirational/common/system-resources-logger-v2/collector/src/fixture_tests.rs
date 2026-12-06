@@ -277,6 +277,7 @@ fn ventuno_q_fixture() {
     for i in 0..48 {
         let name = if i < 40 { format!("soc-{i}-thermal") } else { format!("pmic-{}-thermal", i - 40) };
         let temp = match i {
+            44 => "100".to_string(),      // 0.1 °C: millidegrees even when small
             45 => "0".to_string(),        // no reading
             46 => "-300000".to_string(),  // out of range
             47 => "99900".to_string(),    // the hottest
@@ -300,6 +301,7 @@ fn ventuno_q_fixture() {
     // thermal_zone2 comes before thermal_zone10: numeric order, not alphabetical.
     assert_eq!(names, expected.iter().map(String::as_str).collect::<Vec<_>>());
     assert_eq!(names.len(), 46);
+    assert_eq!(m["temps"]["zones"][44]["c"], 0.1);
     assert_eq!(m["temps"]["max"], 99.9);
 
     let _ = fs::remove_dir_all(&root);

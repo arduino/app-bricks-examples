@@ -14,7 +14,6 @@ set -eu
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 APP_DIR=${1:-$(dirname "$SCRIPT_DIR")}
 INTERVAL=${2:-5}
-BIN_SRC="$APP_DIR/python/bin/sysmon-collector"
 BIN_DST=/usr/local/bin/sysmon-collector
 UNIT=/etc/systemd/system/sysmon-host.service
 
@@ -26,6 +25,9 @@ if [ ! -f "$APP_DIR/app.yaml" ]; then
   echo "App folder not found: $APP_DIR (expected: the folder containing app.yaml)" >&2
   exit 1
 fi
+# systemd needs absolute paths (ExecStart, ReadWritePaths).
+APP_DIR=$(cd "$APP_DIR" && pwd -P)
+BIN_SRC="$APP_DIR/python/bin/sysmon-collector"
 if [ ! -f "$BIN_SRC" ]; then
   echo "Binary missing: $BIN_SRC (build it with collector/build.sh or build.ps1)" >&2
   exit 1

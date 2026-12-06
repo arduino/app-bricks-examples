@@ -192,6 +192,18 @@ pub fn disk_usage(_path: &str) -> Option<(u64, u64, u64)> {
     None
 }
 
+/// The id of the device holding `path` (st_dev): equal for bind mounts of one filesystem.
+#[cfg(unix)]
+pub fn device_id(path: &Path) -> Option<u64> {
+    use std::os::unix::fs::MetadataExt;
+    fs::metadata(path).ok().map(|m| m.dev())
+}
+
+#[cfg(not(unix))]
+pub fn device_id(_path: &Path) -> Option<u64> {
+    None
+}
+
 /// Global IP addresses per interface (loopback and IPv6 link-local skipped).
 #[cfg(unix)]
 pub fn ip_addresses() -> Vec<(String, String)> {

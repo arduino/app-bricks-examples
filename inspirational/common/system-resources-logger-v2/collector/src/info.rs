@@ -161,6 +161,8 @@ fn machine() -> String {
     let mut u: libc::utsname = unsafe { std::mem::zeroed() };
     // SAFETY: `u` is a valid, writable utsname.
     if unsafe { libc::uname(&mut u) } == 0 {
+        // c_char is i8 on x86_64 but u8 on aarch64.
+        #[allow(clippy::unnecessary_cast)]
         let raw: Vec<u8> = u.machine.iter().take_while(|c| **c != 0).map(|c| *c as u8).collect();
         if let Ok(s) = String::from_utf8(raw) {
             return s;

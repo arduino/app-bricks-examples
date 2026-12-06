@@ -89,8 +89,8 @@ the file to remove it. `sysmon-v2-lang-all.zip` installs every pack at once.
   through remoteproc + fastrpc or `/dev/accel`. When no utilization file exists, GPU / NPU
   utilization is computed from the DRM `fdinfo` statistics.
 - **`python/main.py`**: starts the collector, stores and streams the metrics. When the binary
-  is missing or cannot start, a `psutil` fallback (CPU, RAM) takes over and the dashboard says
-  so.
+  is missing, cannot start or stops before its first sample, a `psutil` fallback (CPU, RAM)
+  takes over and the dashboard says so.
 - **`host-agent/`**: **optional** agent running the same collector directly on the board
   (see below).
 

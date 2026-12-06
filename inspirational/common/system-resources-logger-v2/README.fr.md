@@ -90,8 +90,8 @@ packs d'un coup.
   mainline), NPU via remoteproc + fastrpc ou `/dev/accel`. Sans fichier d'occupation,
   l'occupation GPU / NPU est calculée depuis les statistiques DRM `fdinfo`.
 - **`python/main.py`** : lance le collecteur, enregistre et diffuse les mesures. Si le binaire
-  manque ou ne démarre pas, un mode secours `psutil` (CPU, RAM) prend le relais et le tableau
-  de bord l'indique.
+  manque, ne démarre pas ou s'arrête avant sa première mesure, un mode secours `psutil` (CPU,
+  RAM) prend le relais et le tableau de bord l'indique.
 - **`host-agent/`** : agent **optionnel** qui exécute le même collecteur directement sur la
   carte (voir plus bas).
 
