@@ -1,6 +1,8 @@
 # People Counter
 
-The **People Counter** example counts the people who walk past the camera and shows how many are in view right now, over the live video with a box around each person.
+![People Counter Example](assets/docs_assets/people-counter.png)
+
+The **People Counter** example counts the people who walk past the camera and shows how many are in view right now, over the live video with a bounding box around each person.
 
 **Note:** This example requires a camera connected to the Arduino® VENTUNO Q.
 
@@ -9,7 +11,7 @@ The **People Counter** example counts the people who walk past the camera and sh
 This App uses the `video_object_tracking` Brick, which runs an object detection model on the board's NPU and gives every object a tracking ID that stays the same while it is in view. The App follows only people. The `web_ui` Brick serves the page with the two counters.
 
 - **People counted** is the number of distinct tracking IDs since the App started. A person is counted once they have been seen in 25 frames, so someone passing by for an instant is left out. A person who leaves the view and comes back later gets a new ID and is counted again.
-- **In view** is the number of people counted who are on screen now. A person leaves it once they have been missing for 35 frames, about a second and a half.
+- **In view** is the number of people counted who are on the screen now. A person leaves it once they have been missing for 35 frames, about a second and a half.
 
 ## Bricks Used
 
@@ -40,7 +42,7 @@ This App uses the `video_object_tracking` Brick, which runs an object detection 
 ```
 
 1. The Brick sends every camera frame to the inference service, which runs the model and its tracker and returns the tracked people, each with its own ID.
-2. The Brick draws a box around each person on the video and serves it as an MJPEG stream.
+2. The Brick draws a bounding box around each person on the video and serves it as an MJPEG stream.
 3. The Brick calls `on_area_enter` when a person starts to count and `on_area_exit` when it stops following them.
 4. `main.py` reads the two numbers from the Brick on each of these events and sends them to the page.
 5. The frontend shows the video with the two numbers over it.
@@ -49,7 +51,7 @@ This App uses the `video_object_tracking` Brick, which runs an object detection 
 
 ### 🔧 Backend (main.py)
 
-The camera is asked for 1280x720, and two camera adjustments shape every frame. The first crops it to 16:9 when the webcam delivers another shape. The second mirrors the video, like a webcam preview.
+The camera is asked for 1280x720, and two camera adjustments shape every frame. The first crops it to 16:9 when the webcam delivers another aspect ratio. The second mirrors the video, like a webcam preview.
 
 The Brick follows only the `person` label, and its tracker is tuned for people walking in a crowd. A track is kept through up to 35 frames without a detection, a single detection is enough to report it, and a low overlap is enough to follow a person between frames. `min_detections_to_count=25` sets in how many frames a person must be seen before they count. The frames do not have to be consecutive. A person who goes missing for a few frames and comes back with the same ID keeps the ones already seen.
 
