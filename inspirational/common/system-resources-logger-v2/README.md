@@ -51,10 +51,35 @@ UNO Q about 12: the dashboard shows them as 6 to 9 readable groups.
 
 To change the port, update both `WEB_PORT` in `python/main.py` and `ports` in
 `bricks/web_ui/brick_config.yaml`. The local Brick configuration overrides only this app's
-published port. Arduino App Lab may still allow only one app to run at a time.
+published port.
 
 To install it from a computer, import `system-resources-logger-v2.zip` in App Lab, or copy it to
 the board and unzip it in `~/ArduinoApps/`.
+
+## Run next to another app
+
+Arduino App Lab and `arduino-app-cli app start` run one app at a time. To keep the dashboard
+running next to another app, start it with Docker Compose. This goes around that rule: Arduino
+does not support it.
+
+1. Once, with no other app running, start and stop the dashboard to generate its Compose file:
+
+   ```sh
+   arduino-app-cli app start user:system-resources-logger-v2
+   arduino-app-cli app stop user:system-resources-logger-v2
+   ```
+
+2. Start the other app from App Lab.
+3. Start the dashboard on the board:
+
+   ```sh
+   F=~/ArduinoApps/system-resources-logger-v2/.cache/app-compose.yaml
+   docker compose -f "$F" up -d    # dashboard on port 7001
+   docker compose -f "$F" down     # stop; the history is kept
+   ```
+
+Start the other app first, and stop the dashboard before changing apps: while it runs alone,
+App Lab treats it as the running app. After a board reboot, run step 3 again.
 
 ## Languages
 

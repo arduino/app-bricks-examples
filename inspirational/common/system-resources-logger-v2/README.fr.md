@@ -51,10 +51,37 @@ l'UNO Q environ 12 : le tableau de bord les présente en 6 à 9 groupes lisibles
 
 Pour changer le port, modifiez à la fois `WEB_PORT` dans `python/main.py` et `ports` dans
 `bricks/web_ui/brick_config.yaml`. La configuration locale du Brick ne modifie que le port
-publié de cette app. Arduino App Lab peut néanmoins limiter l'exécution à une seule app à la fois.
+publié de cette app.
 
 Pour l'installer depuis un ordinateur, importez `system-resources-logger-v2.zip` dans App Lab, ou
 copiez-le sur la carte et décompressez-le dans `~/ArduinoApps/`.
+
+## Lancer à côté d'une autre app
+
+Arduino App Lab et `arduino-app-cli app start` n'exécutent qu'une app à la fois. Pour garder le
+tableau de bord à côté d'une autre app, démarrez-le avec Docker Compose. Cela contourne cette
+règle : Arduino ne le prend pas en charge.
+
+1. Une fois, sans autre app en cours, lancez puis arrêtez le tableau de bord pour générer son
+   fichier Compose :
+
+   ```sh
+   arduino-app-cli app start user:system-resources-logger-v2
+   arduino-app-cli app stop user:system-resources-logger-v2
+   ```
+
+2. Lancez l'autre app depuis App Lab.
+3. Démarrez le tableau de bord sur la carte :
+
+   ```sh
+   F=~/ArduinoApps/system-resources-logger-v2/.cache/app-compose.yaml
+   docker compose -f "$F" up -d    # tableau de bord sur le port 7001
+   docker compose -f "$F" down     # arrêt ; l'historique est conservé
+   ```
+
+Lancez l'autre app en premier, et arrêtez le tableau de bord avant de changer d'app : s'il tourne
+seul, App Lab le considère comme l'app en cours. Après un redémarrage de la carte, refaites
+l'étape 3.
 
 ## Langues
 
