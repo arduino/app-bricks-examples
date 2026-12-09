@@ -19,7 +19,7 @@ import zipfile
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.dirname(ROOT)
 APP = "system-resources-logger-v2"
-APP_ITEMS = ["app.yaml", "README.md", "README.fr.md", "python", "assets", "host-agent"]
+APP_ITEMS = ["app.yaml", "README.md", "README.fr.md", "python", "assets", "bricks", "host-agent"]
 EXECUTABLES = {"python/bin/sysmon-collector", "host-agent/install.sh", "host-agent/uninstall.sh"}
 STAMP = (2026, 1, 1, 0, 0, 0)
 

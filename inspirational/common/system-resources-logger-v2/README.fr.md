@@ -43,11 +43,15 @@ l'UNO Q environ 12 : le tableau de bord les présente en 6 à 9 groupes lisibles
 ## Utilisation
 
 1. Lancez l'app depuis Arduino App Lab.
-2. Le tableau de bord s'ouvre dans le navigateur, sinon allez sur `<nom-de-la-carte>.local:7000`.
+2. Le tableau de bord s'ouvre dans le navigateur, sinon allez sur `<nom-de-la-carte>.local:7001`.
    Le Brick `web_ui` le sert en **HTTP** uniquement. Les adresses du dashboard sont relatives à
    la page : derrière un proxy HTTPS (que vous installez sur la carte), il fonctionne aussi en
    `https://`.
 3. Onglets : **Direct**, **1 h**, **24 h**, **7 j** et **Système & firmware**.
+
+Pour changer le port, modifiez à la fois `WEB_PORT` dans `python/main.py` et `ports` dans
+`bricks/web_ui/brick_config.yaml`. La configuration locale du Brick ne modifie que le port
+publié de cette app. Arduino App Lab peut néanmoins limiter l'exécution à une seule app à la fois.
 
 Pour l'installer depuis un ordinateur, importez `system-resources-logger-v2.zip` dans App Lab, ou
 copiez-le sur la carte et décompressez-le dans `~/ArduinoApps/`.

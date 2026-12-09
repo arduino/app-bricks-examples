@@ -43,11 +43,15 @@ UNO Q about 12: the dashboard shows them as 6 to 9 readable groups.
 ## How to use the example
 
 1. Run the App from Arduino App Lab.
-2. The dashboard opens in the browser; otherwise go to `<board-name>.local:7000`.
+2. The dashboard opens in the browser; otherwise go to `<board-name>.local:7001`.
    The `web_ui` Brick serves it over **HTTP** only. The dashboard's own requests are relative
    to the page, so behind an HTTPS reverse proxy (which you set up on the board) it also works
    over `https://`.
 3. Tabs: **Live**, **1 h**, **24 h**, **7 d** and **System & firmware**.
+
+To change the port, update both `WEB_PORT` in `python/main.py` and `ports` in
+`bricks/web_ui/brick_config.yaml`. The local Brick configuration overrides only this app's
+published port. Arduino App Lab may still allow only one app to run at a time.
 
 To install it from a computer, import `system-resources-logger-v2.zip` in App Lab, or copy it to
 the board and unzip it in `~/ArduinoApps/`.

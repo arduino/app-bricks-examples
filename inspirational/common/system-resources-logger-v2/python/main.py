@@ -51,9 +51,10 @@ MEASURES = {
     "disk_w": lambda m: sum(d["write_bps"] or 0 for d in m["disk"]["io"]) / 1024,
 }
 AGGR_WINDOWS = {"1m", "5m", "10m", "15m", "30m", "1h", "3h", "6h", "12h", "1d"}
+WEB_PORT = 7001
 
 db = TimeSeriesStore()
-ui = WebUI()
+ui = WebUI(port=WEB_PORT)
 
 state_lock = threading.Lock()
 # "infos" caches the metadata of each source; "info" is the one of the selected source.
