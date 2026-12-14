@@ -1,12 +1,12 @@
 ---
 name: arduino_app_bricks
-version: 0.13.2
+version: 0.14.0
 type: pip
 summary: Arduino App Bricks for Apps Lab
 homepage: https://github.com/arduino/app-bricks-py
 license: mpl-2.0
 licenses:
-- sources: LICENSE.txt
+- sources: LICENSES/MPL-2.0.txt
   text: |
     Mozilla Public License Version 2.0
     ==================================
