@@ -16,7 +16,7 @@ def show_detections():
     result = ocr.extract_text("assets/text.png")
     for detection in result.detections:
         logger.info(f"Detected text: {detection.text} ({detection.confidence:.2f}) at {detection.bounding_box_xyxy}")
-    logger.info("Example completed. The app stays running: press Stop to close it.")
+    logger.info("======== Example completed. The app stays running: press Stop to close it.")
     while True:
         time.sleep(60)
 

@@ -20,7 +20,7 @@ def transcribe():
                 case "full_text":
                     print(f"Final: {chunk.data}")
                     break
-    print("\nExample completed. The app stays running: press Stop to close it.", flush=True)
+    print("======== Example completed. The app stays running: press Stop to close it.", flush=True)
     while True:
         time.sleep(60)
 

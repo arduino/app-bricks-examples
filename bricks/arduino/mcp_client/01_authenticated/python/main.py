@@ -40,7 +40,7 @@ llm = CloudLLM(
 
 def ask_prompt():
     logger.info(llm.chat("List all private github repositories I have access to."))
-    logger.info("Example completed. The app stays running: press Stop to close it.")
+    logger.info("======== Example completed. The app stays running: press Stop to close it.")
     while True:
         time.sleep(60)
 

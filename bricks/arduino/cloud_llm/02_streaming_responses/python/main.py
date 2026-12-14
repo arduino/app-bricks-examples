@@ -17,7 +17,7 @@ def ask_prompt():
     for token in llm.chat_stream("Explain why the sky appears blue in three short sentences."):
         print(token, end="", flush=True)
     print()
-    print("\nExample completed. The app stays running: press Stop to close it.", flush=True)
+    print("======== Example completed. The app stays running: press Stop to close it.", flush=True)
     while True:
         time.sleep(60)
 

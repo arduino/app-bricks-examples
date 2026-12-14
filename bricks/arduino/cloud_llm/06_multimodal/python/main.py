@@ -18,7 +18,7 @@ def ask_prompt():
     print(
         llm.chat(message="Describe the following image. Provide a bullet-point summary of the discovered objects", images=["/app/assets/image.jpg"])
     )
-    print("\nExample completed. The app stays running: press Stop to close it.", flush=True)
+    print("======== Example completed. The app stays running: press Stop to close it.", flush=True)
     while True:
         time.sleep(60)
 
