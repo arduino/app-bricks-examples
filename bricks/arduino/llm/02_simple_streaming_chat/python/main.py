@@ -15,7 +15,7 @@ def ask_prompt():
     for chunk in llm.chat_stream(prompt):
         print(chunk, end="", flush=True)
     print()
-    # Done: stay idle until the app is stopped
+    print("======== Example completed. The app stays running: press Stop to close it.", flush=True)
     while True:
         time.sleep(60)
 

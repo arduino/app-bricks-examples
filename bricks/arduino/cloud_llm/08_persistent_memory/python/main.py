@@ -25,7 +25,7 @@ llm = CloudLLM(
 def ask_prompt():
     print(llm.chat("Remember that my favorite color is blue."))
     print(llm.chat("What is my favorite color?"))
-    # Done: stay idle until the app is stopped
+    print("======== Example completed. The app stays running: press Stop to close it.", flush=True)
     while True:
         time.sleep(60)
 

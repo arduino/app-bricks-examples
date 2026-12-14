@@ -24,7 +24,7 @@ llm = CloudLLM(
 
 def ask_prompt():
     logger.info(llm.chat("What time is it in Rome?"))
-    # Done: stay idle until the app is stopped
+    logger.info("======== Example completed. The app stays running: press Stop to close it.")
     while True:
         time.sleep(60)
 

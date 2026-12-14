@@ -24,7 +24,7 @@ def transcribe():
 
     # text = cloud_asr_google.transcribe()
     # print(f"[Google] Detected speech: {text}")
-    # Done: stay idle until the app is stopped
+    print("======== Example completed. The app stays running: press Stop to close it.", flush=True)
     while True:
         time.sleep(60)
 
