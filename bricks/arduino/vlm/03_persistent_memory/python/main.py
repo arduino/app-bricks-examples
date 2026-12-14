@@ -2,6 +2,8 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
+import time
+
 from arduino.app_bricks.cloud_llm import SQLMessagePersistence
 from arduino.app_bricks.dbstorage_sqlstore import SQLStore
 from arduino.app_bricks.vlm import VisionLanguageModel
@@ -32,7 +34,9 @@ def ask_prompt():
     vlm.clear_memory()
     print("Memory cleared for this thread.")
 
-    raise StopIteration  # This ends the user loop
+    # Done: stay idle until the app is stopped
+    while True:
+        time.sleep(60)
 
 
 App.run(user_loop=ask_prompt)

@@ -2,6 +2,8 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
+import time
+
 from arduino.app_bricks.ocr import OCR
 from arduino.app_utils import App
 
@@ -11,7 +13,9 @@ ocr = OCR()
 def extract_text():
     result = ocr.extract_text("assets/text.png")
     print(result.text, flush=True)
-    raise StopIteration
+    # Done: stay idle until the app is stopped
+    while True:
+        time.sleep(60)
 
 
 App.run(user_loop=extract_text)

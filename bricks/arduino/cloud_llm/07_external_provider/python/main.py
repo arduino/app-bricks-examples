@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: MPL-2.0
 
 import os
+import time
 
 from arduino.app_bricks.cloud_llm import CloudLLM
 from arduino.app_utils import App
@@ -23,7 +24,9 @@ def ask_prompt():
     for chunk in llm.chat_stream(message="Who was Giuseppe Verdi?"):
         print(chunk, end="", flush=True)
     print("\n----- Response complete -----")
-    raise StopIteration
+    # Done: stay idle until the app is stopped
+    while True:
+        time.sleep(60)
 
 
 App.run(user_loop=ask_prompt)

@@ -2,6 +2,8 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
+import time
+
 from arduino.app_bricks.multimodal_llm import MultimodalLanguageModel
 from arduino.app_utils import App
 
@@ -16,7 +18,9 @@ def ask_prompt():
         audio="assets/question.wav",
     )
     print(answer, flush=True)
-    raise StopIteration  # This stops the user loop
+    # Done: stay idle until the app is stopped
+    while True:
+        time.sleep(60)
 
 
 App.run(user_loop=ask_prompt)

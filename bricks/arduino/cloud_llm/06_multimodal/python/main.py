@@ -2,6 +2,8 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
+import time
+
 from arduino.app_bricks.cloud_llm import CloudLLM, CloudModel
 from arduino.app_utils import App
 
@@ -16,7 +18,9 @@ def ask_prompt():
     print(
         llm.chat(message="Describe the following image. Provide a bullet-point summary of the discovered objects", images=["/app/assets/image.jpg"])
     )
-    raise StopIteration
+    # Done: stay idle until the app is stopped
+    while True:
+        time.sleep(60)
 
 
 App.run(user_loop=ask_prompt)

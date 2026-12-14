@@ -2,6 +2,8 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
+import time
+
 from arduino.app_bricks.cloud_llm import CloudLLM
 from arduino.app_utils import App
 
@@ -15,7 +17,9 @@ def ask_prompt():
     for token in llm.chat_stream("Explain why the sky appears blue in three short sentences."):
         print(token, end="", flush=True)
     print()
-    raise StopIteration
+    # Done: stay idle until the app is stopped
+    while True:
+        time.sleep(60)
 
 
 App.run(user_loop=ask_prompt)
