@@ -2,6 +2,8 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
+import time
+
 from arduino.app_bricks.mcp_client import MCPClient, HTTPEndpoint
 from arduino.app_bricks.cloud_llm import CloudLLM, CloudModel
 from arduino.app_utils import Logger, App
@@ -22,7 +24,9 @@ llm = CloudLLM(
 
 def ask_prompt():
     logger.info(llm.chat("What time is it in Rome?"))
-    raise StopIteration
+    # Done: stay idle until the app is stopped
+    while True:
+        time.sleep(60)
 
 
 App.run(user_loop=ask_prompt)

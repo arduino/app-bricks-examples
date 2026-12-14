@@ -2,6 +2,8 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
+import time
+
 from arduino.app_bricks.ocr import OCR
 from arduino.app_utils import App, Logger
 
@@ -14,7 +16,9 @@ def show_detections():
     result = ocr.extract_text("assets/text.png")
     for detection in result.detections:
         logger.info(f"Detected text: {detection.text} ({detection.confidence:.2f}) at {detection.bounding_box_xyxy}")
-    raise StopIteration
+    # Done: stay idle until the app is stopped
+    while True:
+        time.sleep(60)
 
 
 App.run(user_loop=show_detections)

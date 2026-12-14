@@ -2,6 +2,8 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
+import time
+
 from arduino.app_bricks.llm import LargeLanguageModel, tool
 from arduino.app_utils import App
 
@@ -38,7 +40,9 @@ def ask_prompt():
     for chunk in llm.chat_stream(prompt):
         print(chunk, end="", flush=True)
     print()
-    raise StopIteration  # This stops the user loop
+    # Done: stay idle until the app is stopped
+    while True:
+        time.sleep(60)
 
 
 App.run(user_loop=ask_prompt)

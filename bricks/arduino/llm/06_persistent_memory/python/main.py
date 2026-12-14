@@ -2,6 +2,8 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
+import time
+
 from arduino.app_bricks.cloud_llm import SQLMessagePersistence
 from arduino.app_bricks.dbstorage_sqlstore import SQLStore
 from arduino.app_bricks.llm import LargeLanguageModel
@@ -22,7 +24,9 @@ def ask_prompt():
     prompt = "Hi, what can you do as an AI assistant?"
     print(llm.chat(prompt))
     print()
-    raise StopIteration  # This stops the user loop
+    # Done: stay idle until the app is stopped
+    while True:
+        time.sleep(60)
 
 
 App.run(user_loop=ask_prompt)

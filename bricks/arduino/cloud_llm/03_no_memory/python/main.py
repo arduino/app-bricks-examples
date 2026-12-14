@@ -2,6 +2,8 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
+import time
+
 from arduino.app_bricks.cloud_llm import CloudLLM
 from arduino.app_utils import App
 
@@ -15,7 +17,9 @@ llm.with_memory(0)
 def ask_prompt():
     print(llm.chat("Remember that my favorite color is blue."))
     print(llm.chat("What is my favorite color?"))
-    raise StopIteration
+    # Done: stay idle until the app is stopped
+    while True:
+        time.sleep(60)
 
 
 App.run(user_loop=ask_prompt)

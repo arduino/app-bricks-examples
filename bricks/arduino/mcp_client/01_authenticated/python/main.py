@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: MPL-2.0
 
 import os
+import time
 
 from arduino.app_bricks.mcp_client import MCPClient, HTTPEndpoint
 from arduino.app_bricks.cloud_llm import CloudLLM, CloudModel
@@ -39,7 +40,9 @@ llm = CloudLLM(
 
 def ask_prompt():
     logger.info(llm.chat("List all private github repositories I have access to."))
-    raise StopIteration
+    # Done: stay idle until the app is stopped
+    while True:
+        time.sleep(60)
 
 
 App.run(user_loop=ask_prompt)

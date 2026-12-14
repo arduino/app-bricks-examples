@@ -2,6 +2,8 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
+import time
+
 from arduino.app_bricks.cloud_llm import CloudLLM, CloudModel, tool
 from arduino.app_utils import App
 
@@ -32,7 +34,9 @@ llm = CloudLLM(
 
 def ask_prompt():
     print(llm.chat("What is the current weather in Turin?"))
-    raise StopIteration
+    # Done: stay idle until the app is stopped
+    while True:
+        time.sleep(60)
 
 
 App.run(user_loop=ask_prompt)

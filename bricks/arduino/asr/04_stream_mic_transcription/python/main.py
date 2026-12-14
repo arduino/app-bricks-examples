@@ -2,6 +2,8 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
+import time
+
 from arduino.app_utils import App
 from arduino.app_bricks.asr import AutomaticSpeechRecognition
 
@@ -18,7 +20,9 @@ def transcribe():
                 case "full_text":
                     print(f"Final: {chunk.data}")
                     break
-    raise StopIteration
+    # Done: stay idle until the app is stopped
+    while True:
+        time.sleep(60)
 
 
 App.run(user_loop=transcribe)
