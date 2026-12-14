@@ -13,7 +13,7 @@ ocr = OCR()
 def extract_text():
     result = ocr.extract_text("assets/text.png")
     print(result.text, flush=True)
-    # Done: stay idle until the app is stopped
+    print("\nExample completed. The app stays running: press Stop to close it.", flush=True)
     while True:
         time.sleep(60)
 

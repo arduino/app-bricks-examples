@@ -34,7 +34,7 @@ def ask_prompt():
     vlm.clear_memory()
     print("Memory cleared for this thread.")
 
-    # Done: stay idle until the app is stopped
+    print("\nExample completed. The app stays running: press Stop to close it.", flush=True)
     while True:
         time.sleep(60)
 

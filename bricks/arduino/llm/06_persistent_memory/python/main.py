@@ -24,7 +24,7 @@ def ask_prompt():
     prompt = "Hi, what can you do as an AI assistant?"
     print(llm.chat(prompt))
     print()
-    # Done: stay idle until the app is stopped
+    print("Example completed. The app stays running: press Stop to close it.", flush=True)
     while True:
         time.sleep(60)
 

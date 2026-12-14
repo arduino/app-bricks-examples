@@ -22,7 +22,7 @@ def transcribe():
             if event.type == "text" and (event.data or "").lower() == "stop":
                 print("Stopping transcription stream...")
                 break
-    # Done: stay idle until the app is stopped
+    print("\nExample completed. The app stays running: press Stop to close it.", flush=True)
     while True:
         time.sleep(60)
 

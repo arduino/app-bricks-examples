@@ -34,7 +34,7 @@ llm = CloudLLM(
 
 def ask_prompt():
     print(llm.chat("What is the current weather in Turin?"))
-    # Done: stay idle until the app is stopped
+    print("\nExample completed. The app stays running: press Stop to close it.", flush=True)
     while True:
         time.sleep(60)
 
