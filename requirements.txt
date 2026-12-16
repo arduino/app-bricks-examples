@@ -1,1 +1,1 @@
-arduino_app_bricks @ https://github.com/arduino/app-bricks-py/releases/download/bricks%2F0.14.0/arduino_app_bricks-0.14.0-py3-none-any.whl
+arduino_app_bricks @ https://github.com/arduino/app-bricks-py/releases/download/bricks%2F0.14.1/arduino_app_bricks-0.14.1-py3-none-any.whl
