@@ -68,7 +68,7 @@ Once the application is running, the device performs the following operations:
 ```
 ┌────────────┐     ┌──────────────────────────┐     ┌──────────────────┐
 │   Camera   │────▶│      Python Backend      │────▶│ Local VLM Service│
-│  (30 fps)  │     │                          │◀────│    (qwen3-vl)    │
+│  (30 fps)  │     │                          │◀────│  (gemma-4-E2B)   │
 └────────────┘     │  ┌────────────────────┐  │     └──────────────────┘
                    │  │      VLM Brick     │  │        ▲
                    │  └────────────────────┘  │        │ frame + prompt
@@ -172,4 +172,4 @@ Here is a brief explanation of the App components:
 
 ### VLM response is empty or generic
 
-**Fix:** Ensure you are standing clearly in frame with visible clothing. The model works best with a single person in view and good lighting. If responses remain empty, verify the VLM model (`genie:qwen3-vl-4b`) is downloaded and running.
+**Fix:** Ensure you are standing clearly in frame with visible clothing. The model works best with a single person in view and good lighting. If responses remain empty, verify the VLM model (`llamacpp:gemma-4-E2B_q4_0-it-multimodal`) is downloaded and running.
