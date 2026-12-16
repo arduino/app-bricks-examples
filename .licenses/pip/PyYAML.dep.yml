@@ -1,6 +1,6 @@
 ---
 name: PyYAML
-version: 6.0.4
+version: 6.0.5
 type: pip
 summary: YAML parser and emitter for Python
 homepage: https://pyyaml.org/
