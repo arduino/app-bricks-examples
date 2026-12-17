@@ -1,0 +1,346 @@
+{
+  "first": {
+    "cpu": {
+      "cores": [
+        {
+          "id": 0,
+          "max_mhz": 2016.0,
+          "mhz": 1805.0,
+          "usage": null
+        },
+        {
+          "id": 1,
+          "max_mhz": null,
+          "mhz": 1210.0,
+          "usage": null
+        }
+      ],
+      "count": 2,
+      "freq_avg_mhz": 1508.0,
+      "freq_max_mhz": 1805.0,
+      "iowait": null,
+      "usage": null
+    },
+    "disk": {
+      "io": [
+        {
+          "dev": "mmcblk0",
+          "read_bps": null,
+          "read_total": 1048576,
+          "write_bps": null,
+          "write_total": 2097152
+        }
+      ]
+    },
+    "gpu": {
+      "busy": 37.0,
+      "busy_source": "sysfs",
+      "freq_max_mhz": 1123.0,
+      "freq_mhz": 845.0,
+      "name": "Adreno702v1",
+      "present": true,
+      "state": null,
+      "users": []
+    },
+    "load": [
+      0.5,
+      0.4,
+      0.3
+    ],
+    "mem": {
+      "available": 1024000,
+      "buffers": 0,
+      "cached": 0,
+      "free": 512000,
+      "percent": 50.0,
+      "shared": 0,
+      "swap_percent": null,
+      "swap_total": 0,
+      "swap_used": 0,
+      "total": 2048000,
+      "used": 1024000,
+      "zram": true
+    },
+    "net": {
+      "ifaces": [
+        {
+          "iface": "wlan0",
+          "rx_bps": null,
+          "rx_total": 123456,
+          "state": "up",
+          "tx_bps": null,
+          "tx_total": 654321
+        }
+      ],
+      "rx_bps": null,
+      "tx_bps": null
+    },
+    "npu": {
+      "busy": null,
+      "busy_source": null,
+      "freq_max_mhz": null,
+      "freq_mhz": null,
+      "name": "Hexagon NPU / cDSP (cdsp)",
+      "present": true,
+      "state": "running",
+      "users": []
+    },
+    "procs": {
+      "count": 3,
+      "threads": 6,
+      "top": [
+        {
+          "cpu": null,
+          "name": "python3",
+          "pid": 42,
+          "rss": 81920000
+        },
+        {
+          "cpu": null,
+          "name": "systemd",
+          "pid": 1,
+          "rss": 2048000
+        }
+      ]
+    },
+    "scope": "host",
+    "temps": {
+      "max": 51.2,
+      "zones": [
+        {
+          "c": 48.5,
+          "name": "cpuss-0-thermal"
+        },
+        {
+          "c": 51.2,
+          "name": "gpu-thermal"
+        }
+      ]
+    },
+    "ts": 1000,
+    "uptime_s": 12345.67,
+    "wifi": [
+      {
+        "iface": "wlan0",
+        "quality": 54.0,
+        "signal_dbm": -56.0
+      }
+    ]
+  },
+  "info": {
+    "board": {
+      "compatible": null,
+      "family": "UNO Q",
+      "hostname": null,
+      "model": "Arduino UNO Q",
+      "serial": null,
+      "soc": "QRB2210",
+      "soc_family": null,
+      "soc_id": null,
+      "soc_revision": "1.0",
+      "soc_vendor": null
+    },
+    "cpu": {
+      "count": 2,
+      "governor": null,
+      "max_mhz": 2016.0,
+      "types": [
+        {
+          "count": 2,
+          "name": "Cortex-A53"
+        }
+      ]
+    },
+    "firmware": [
+      {
+        "detail": null,
+        "driver": null,
+        "kind": "boot",
+        "name": "androidboot.bootloader",
+        "source": "cmdline",
+        "state": null,
+        "version": "UEFI-2.1"
+      },
+      {
+        "detail": null,
+        "driver": null,
+        "kind": "coprocessor",
+        "name": "cdsp",
+        "source": "remoteproc",
+        "state": "running",
+        "version": "qcom/qcm2290/cdsp.mbn"
+      },
+      {
+        "detail": null,
+        "driver": null,
+        "kind": "storage",
+        "name": "MMC DG4016",
+        "source": "mmc",
+        "state": null,
+        "version": "0x0300000000000000"
+      },
+      {
+        "detail": "Adreno702v1",
+        "driver": null,
+        "kind": "gpu",
+        "name": null,
+        "source": "gpu",
+        "state": null,
+        "version": "Adreno702v1"
+      }
+    ],
+    "kernel": {
+      "boot_params": {
+        "androidboot.bootloader": "UEFI-2.1"
+      },
+      "cmdline": "root=/dev/mmcblk0p68 androidboot.bootloader=UEFI-2.1",
+      "compiler": "aarch64-linux-gnu-gcc (GCC) 14.2.0, GNU ld 2.44",
+      "modules": null,
+      "preempt": "PREEMPT",
+      "release": "6.16.7-arduino",
+      "tainted": null,
+      "version": "#1 SMP PREEMPT Tue Oct  7 10:00:00 UTC 2025"
+    },
+    "network": {
+      "mac": {
+        "wlan0": "aa:bb:cc:dd:ee:ff"
+      }
+    },
+    "os": {
+      "build": null,
+      "id": null,
+      "is_container_image": false,
+      "name": null,
+      "version": null
+    },
+    "scope": "host"
+  },
+  "second": {
+    "cpu": {
+      "cores": [
+        {
+          "id": 0,
+          "max_mhz": 2016.0,
+          "mhz": 1805.0,
+          "usage": 50.0
+        },
+        {
+          "id": 1,
+          "max_mhz": null,
+          "mhz": 1210.0,
+          "usage": 12.5
+        }
+      ],
+      "count": 2,
+      "freq_avg_mhz": 1508.0,
+      "freq_max_mhz": 1805.0,
+      "iowait": 10.0,
+      "usage": 20.0
+    },
+    "disk": {
+      "io": [
+        {
+          "dev": "mmcblk0",
+          "read_bps": 1024000.0,
+          "read_total": 6168576,
+          "write_bps": 204800.0,
+          "write_total": 3121152
+        }
+      ]
+    },
+    "gpu": {
+      "busy": 37.0,
+      "busy_source": "sysfs",
+      "freq_max_mhz": 1123.0,
+      "freq_mhz": 845.0,
+      "name": "Adreno702v1",
+      "present": true,
+      "state": null,
+      "users": []
+    },
+    "load": [
+      0.5,
+      0.4,
+      0.3
+    ],
+    "mem": {
+      "available": 1024000,
+      "buffers": 0,
+      "cached": 0,
+      "free": 512000,
+      "percent": 50.0,
+      "shared": 0,
+      "swap_percent": null,
+      "swap_total": 0,
+      "swap_used": 0,
+      "total": 2048000,
+      "used": 1024000,
+      "zram": true
+    },
+    "net": {
+      "ifaces": [
+        {
+          "iface": "wlan0",
+          "rx_bps": 100000.0,
+          "rx_total": 623456,
+          "state": "up",
+          "tx_bps": 10000.0,
+          "tx_total": 704321
+        }
+      ],
+      "rx_bps": 100000.0,
+      "tx_bps": 10000.0
+    },
+    "npu": {
+      "busy": null,
+      "busy_source": null,
+      "freq_max_mhz": null,
+      "freq_mhz": null,
+      "name": "Hexagon NPU / cDSP (cdsp)",
+      "present": true,
+      "state": "running",
+      "users": []
+    },
+    "procs": {
+      "count": 3,
+      "threads": 6,
+      "top": [
+        {
+          "cpu": 70.0,
+          "name": "python3",
+          "pid": 42,
+          "rss": 81920000
+        },
+        {
+          "cpu": 2.0,
+          "name": "systemd",
+          "pid": 1,
+          "rss": 2048000
+        }
+      ]
+    },
+    "scope": "host",
+    "temps": {
+      "max": 51.2,
+      "zones": [
+        {
+          "c": 48.5,
+          "name": "cpuss-0-thermal"
+        },
+        {
+          "c": 51.2,
+          "name": "gpu-thermal"
+        }
+      ]
+    },
+    "ts": 6000,
+    "uptime_s": 12345.67,
+    "wifi": [
+      {
+        "iface": "wlan0",
+        "quality": 54.0,
+        "signal_dbm": -56.0
+      }
+    ]
+  }
+}

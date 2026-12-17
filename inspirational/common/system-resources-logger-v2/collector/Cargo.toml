@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: Copyright (C) Arduino s.r.l. and/or its affiliated companies
+#
+# SPDX-License-Identifier: MPL-2.0
+
+[package]
+name = "sysmon-collector"
+version = "2.0.0"
+edition = "2021"
+# Cargo.lock is version 4 (cargo 1.78+); the dependencies need 1.71.
+rust-version = "1.78"
+description = "System metrics collector (CPU, RAM, network, disk, GPU, NPU, firmware) for Arduino UNO Q / VENTUNO Q"
+license = "MPL-2.0"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+# Size matters (the binary ships inside the app) and the program is I/O bound: measured on
+# the aarch64 binary, "z" + abort is 10 % smaller than "s" + unwind (543 KB against 606 KB)
+# with the same CPU time per sample. A panic ends the process, and main.py restarts it.
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
