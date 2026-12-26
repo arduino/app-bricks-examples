@@ -60,8 +60,9 @@ def record_sensor_samples(celsius: float, humidity: float):
     # Absolute humidity (g/m^3)
     absolute_humidity = None
     if RH is not None and RH >= 0.0:
+        # Saturation vapor pressure in hPa
         es = 6.112 * math.exp((17.67 * T) / (T + 243.5))
-        absolute_humidity = es * (R / 100.0) * 2.1674 / (273.15 + T)
+        absolute_humidity = es * (R / 100.0) * 216.74 / (273.15 + T)
 
 
     # Store and forward derived metrics if computed
