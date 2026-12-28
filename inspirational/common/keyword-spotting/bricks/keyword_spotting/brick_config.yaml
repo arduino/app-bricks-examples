@@ -1,0 +1,19 @@
+id: keyword_spotting
+name: Keyword Spotting
+description: |
+  Brick for keyword spotting using a pre-trained model. It processes audio input to detect
+  specific keywords or phrases via PipeWire default source on AudioReach/PAL hardware.
+category: audio
+variables:
+- name: EI_KEYWORD_SPOTTING_MODEL
+  description: Path to the model file
+  hidden: true
+  default_value: /models/ootb/ei/keyword-spotting-hey-arduino.eim
+- name: CUSTOM_MODEL_PATH
+  description: Path to the custom model directory
+  hidden: true
+  default_value: /home/arduino/.arduino-bricks/ei-models
+- name: BIND_ADDRESS
+  description: Bind address
+  hidden: true
+  default_value: 127.0.0.1

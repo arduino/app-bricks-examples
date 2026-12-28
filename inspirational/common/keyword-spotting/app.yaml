@@ -3,4 +3,4 @@ icon: ❤️
 description: When "Hey Arduino!" keyword is detected by the microphone, the led matrix will react
 
 bricks:
-  - arduino:keyword_spotting
+  - keyword_spotting: {}
